@@ -9,11 +9,11 @@ INSERT INTO area (id_area, nombre, descripcion) VALUES
 (1, 'Atención al Ciudadano', 'Mesa de partes, recepción inicial y derivación de reclamos'),
 (2, 'Obras Públicas', 'Mantenimiento de pistas, veredas e infraestructura'),
 (3, 'Gestión Ambiental', 'Limpieza pública y mantenimiento de áreas verdes'),
-(4, 'Administracion General', 'Admnistracion del departamento pricipal administrativo')
+(4, 'Administracion General', 'Administracion del departamento principal administrativo')
 ON CONFLICT (id_area) DO NOTHING;
 
 -- 3. Usuarios del Sistema
--- Admin (Rol 1, sin área fija porque gestiona todo el sistema) -> admin_root | admin123
+-- Admin (Rol 1) -> admin_root | admin123
 INSERT INTO usuario (id_usuario, nombre_usuario, nombres, correo, contrasena, estado, id_rol, id_area) VALUES
 (1, 'admin_root', 'Administrador del Sistema', 'admin@municipalidad.gob.pe', '$2a$10$MEgE9cmiG7.CwT0JLLSxxew3kRsg2lFnjp9qV8E12gDpvW6ggVCc.', true, 1, 4)
 ON CONFLICT (id_usuario) DO NOTHING;
@@ -45,16 +45,29 @@ INSERT INTO ciudadano (id_ciudadano, dni, nombres, apellidos, correo, telefono, 
 (1, '72345678', 'María', 'López', 'maria.lopez@email.com', '987654321', 'F')
 ON CONFLICT (id_ciudadano) DO NOTHING;
 
--- 6. Inicialización de Reclamos (Llegan primero a Atención al Ciudadano -> Área 1, Juan)
+-- 6. Inicialización de Reclamos (3 en Atención al Ciudadano + 2 derivados a Obras Públicas y Gestión Ambiental)
 INSERT INTO reclamo (id_reclamo, asunto, descripcion, estado, fecha_registro, prioridad, id_ciudadano, id_categoria, id_area, id_usuario_asignado) VALUES
-(1, 'Vereda rota en la plaza', 'Hay un bache peligroso en la vereda que dificulta el paso peatonal.', 'REGISTRADO', CURRENT_TIMESTAMP, 'ALTA', 1, 2, 1, 2),
-(2, 'Basura acumulada en parque', 'Hace 3 días no pasa el camión recolector por el parque central.', 'REGISTRADO', CURRENT_TIMESTAMP, 'MEDIA', 1, 1, 1, 2)
+(1, 'Vereda rota en la plaza', 'Hay un bache peligroso en la vereda que dificulta el paso peatonal.', 'REGISTRADO', CURRENT_TIMESTAMP - INTERVAL '5 hours', 'ALTA', 1, 2, 1, 2),
+(2, 'Basura acumulada en parque', 'Hace 3 días no pasa el camión recolector por el parque central.', 'REGISTRADO', CURRENT_TIMESTAMP - INTERVAL '1 day', 'MEDIA', 1, 1, 1, 2),
+(3, 'Falta de patrullaje nocturno', 'Se requiere mayor presencia de serenazgo en la avenida principal.', 'EN_PROCESO', CURRENT_TIMESTAMP - INTERVAL '3 hours', 'BAJA', 1, 2, 1, 2),
+(4, 'Pista hundida en avenida principal', 'Hundimiento de asfalto que representa riesgo para vehículos y peatones.', 'EN_PROCESO', CURRENT_TIMESTAMP - INTERVAL '2 hours', 'ALTA', 1, 2, 2, 3),
+(5, 'Poda urgente de árboles', 'Ramas secas a punto de caer sobre las bancas del parque infantil.', 'EN_PROCESO', CURRENT_TIMESTAMP - INTERVAL '1 hour', 'MEDIA', 1, 3, 3, 4)
 ON CONFLICT (id_reclamo) DO NOTHING;
 
--- 7. Sincronizar secuencias de PostgreSQL (evita el error de duplicate key al crear nuevos registros)
+-- 7. Notificaciones de prueba filtradas por usuario/área
+INSERT INTO notificacion (id_notificacion, id_reclamo, id_usuario_destino, asunto, mensaje, estado, leida, fecha_envio) VALUES
+(1, 1, 2, 'Nuevo reclamo asignado', 'Se registró el reclamo N° 1 en Atención al Ciudadano.', 'ENVIADO', false, NOW() - INTERVAL '4 hours'),
+(2, 2, 2, 'Seguimiento pendiente', 'El reclamo N° 2 lleva más de 24 horas sin atención.', 'ENVIADO', true, NOW() - INTERVAL '1 day'),
+(3, 3, 2, 'Reclamo en proceso', 'El reclamo N° 3 requiere actualización de estado.', 'ENVIADO', false, NOW() - INTERVAL '2 hours'),
+(4, 4, 3, 'Caso derivado a Obras Públicas', 'Se te derivó el reclamo N° 4 sobre pista hundida en avenida principal.', 'ENVIADO', false, NOW() - INTERVAL '1 hour'),
+(5, 5, 4, 'Caso derivado a Gestión Ambiental', 'Se te derivó el reclamo N° 5 sobre poda urgente de árboles.', 'ENVIADO', false, NOW() - INTERVAL '30 minutes')
+ON CONFLICT (id_notificacion) DO NOTHING;
+
+-- 8. Sincronizar secuencias de PostgreSQL
 SELECT setval(pg_get_serial_sequence('rol', 'id_rol'), COALESCE((SELECT MAX(id_rol) FROM rol), 1));
 SELECT setval(pg_get_serial_sequence('area', 'id_area'), COALESCE((SELECT MAX(id_area) FROM area), 1));
 SELECT setval(pg_get_serial_sequence('usuario', 'id_usuario'), COALESCE((SELECT MAX(id_usuario) FROM usuario), 1));
 SELECT setval(pg_get_serial_sequence('categoria', 'id_categoria'), COALESCE((SELECT MAX(id_categoria) FROM categoria), 1));
 SELECT setval(pg_get_serial_sequence('ciudadano', 'id_ciudadano'), COALESCE((SELECT MAX(id_ciudadano) FROM ciudadano), 1));
 SELECT setval(pg_get_serial_sequence('reclamo', 'id_reclamo'), COALESCE((SELECT MAX(id_reclamo) FROM reclamo), 1));
+SELECT setval(pg_get_serial_sequence('notificacion', 'id_notificacion'), COALESCE((SELECT MAX(id_notificacion) FROM notificacion), 1));

@@ -29,8 +29,9 @@ public class ReclamoServiImpl implements ReclamoService {
     private final AreaRepository areaRepository;
     private final UsuarioRepository usuarioRepository;
     private final SeguimientoRepository seguimientoRepository;
-    private final NotificacionRepository notificacionRepository;
+    private final NotificacionService notificacionService;
     private final AccesoReclamo acceso;
+
 
     @Override
     public List<ReclamoResponseDTO> listar() {
@@ -130,13 +131,12 @@ public class ReclamoServiImpl implements ReclamoService {
         seguimiento.setAccionRealizada("Derivado a " + area.getNombre() + ", asignado a " + funcionario.getNombres());
         seguimientoRepository.save(seguimiento);
 
-        Notificacion notificacion = new Notificacion();
-        notificacion.setReclamo(reclamo);
-        notificacion.setUsuarioDestino(funcionario);
-        notificacion.setAsunto("Nuevo caso asignado");
-        notificacion.setMensaje("Se te asignó el reclamo N° " + reclamo.getIdReclamo() + ": " + reclamo.getAsunto());
-        notificacion.setFechaEnvio(LocalDateTime.now());
-        notificacionRepository.save(notificacion);
+        notificacionService.crearYEnviar(
+                reclamo,
+                funcionario,
+                "Nuevo caso asignado",
+                "Se te asignó el reclamo N° " + reclamo.getIdReclamo() + ": " + reclamo.getAsunto()
+        );
 
         return toResponse(reclamo);
     }
@@ -202,14 +202,13 @@ public class ReclamoServiImpl implements ReclamoService {
             for (Usuario destino : usuarioRepository.findByAreaIdAreaAndEstadoTrue(areaDestino.getIdArea())) {
                 if (destino.getIdUsuario().equals(funcionario.getIdUsuario())) continue;
                 if (ROL_ADMIN.equals(destino.getRol().getNombre())) continue; // el admin se avisa aparte
-                Notificacion n = new Notificacion();
-                n.setReclamo(reclamo);
-                n.setUsuarioDestino(destino);
-                n.setAsunto("Nuevo caso en tu área");
-                n.setMensaje("Se derivó a " + areaDestino.getNombre() + " el reclamo N° "
-                        + reclamo.getIdReclamo() + ": " + reclamo.getAsunto());
-                n.setFechaEnvio(LocalDateTime.now());
-                notificacionRepository.save(n);
+                notificacionService.crearYEnviar(
+                        reclamo,
+                        destino,
+                        "Nuevo caso en tu área",
+                        "Se derivó a " + areaDestino.getNombre() + " el reclamo N° "
+                                + reclamo.getIdReclamo() + ": " + reclamo.getAsunto()
+                );
             }
 
             notificarAdmins(reclamo, "Caso derivado",
@@ -271,13 +270,7 @@ public class ReclamoServiImpl implements ReclamoService {
     private void notificarAdmins(Reclamo reclamo, String asunto, String mensaje, Long excluirId) {
         for (Usuario admin : usuarioRepository.findByRolNombreAndEstadoTrue(ROL_ADMIN)) {
             if (admin.getIdUsuario().equals(excluirId)) continue;
-            Notificacion n = new Notificacion();
-            n.setReclamo(reclamo);
-            n.setUsuarioDestino(admin);
-            n.setAsunto(asunto);
-            n.setMensaje(mensaje);
-            n.setFechaEnvio(LocalDateTime.now());
-            notificacionRepository.save(n);
+            notificacionService.crearYEnviar(reclamo, admin, asunto, mensaje);
         }
     }
 

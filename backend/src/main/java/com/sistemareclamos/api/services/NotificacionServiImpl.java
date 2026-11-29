@@ -3,6 +3,7 @@ package com.sistemareclamos.api.services;
 import com.sistemareclamos.api.dtos.NotificacionResponseDTO;
 import com.sistemareclamos.api.entities.Notificacion;
 import com.sistemareclamos.api.entities.Reclamo;
+import com.sistemareclamos.api.entities.Usuario;
 import com.sistemareclamos.api.exception.AccesoDenegadoException;
 import com.sistemareclamos.api.exception.RecursoNoEncontradoException;
 import com.sistemareclamos.api.repositories.NotificacionRepository;
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -25,6 +27,7 @@ public class NotificacionServiImpl implements NotificacionService {
     private final ReclamoRepository reclamoRepository;
     private final UsuarioRepository usuarioRepository;
     private final AccesoReclamo acceso;
+    private final CorreoService correoService;
 
     @Override
     public List<NotificacionResponseDTO> listar() {
@@ -92,6 +95,24 @@ public class NotificacionServiImpl implements NotificacionService {
     @Override
     public long contarNoLeidas(UsuarioPrincipal usuario) {
         return repository.contarNoLeidas(usuario.getIdUsuario());
+    }
+
+    @Override
+    @Transactional
+    public void crearYEnviar(Reclamo reclamo, Usuario destino, String asunto, String mensaje) {
+        Notificacion n = new Notificacion();
+        n.setReclamo(reclamo);
+        n.setUsuarioDestino(destino);
+        n.setAsunto(asunto);
+        n.setMensaje(mensaje);
+        n.setFechaEnvio(LocalDateTime.now());
+        n.setEstado("ENVIADO");
+        n.setLeida(false);
+        repository.save(n);
+
+        if (destino != null && destino.getCorreo() != null && !destino.getCorreo().isBlank()) {
+            correoService.enviarCorreo(destino.getCorreo(), asunto, mensaje);
+        }
     }
 
     private NotificacionResponseDTO toResponse(Notificacion n) {

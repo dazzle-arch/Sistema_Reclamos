@@ -18,7 +18,8 @@ import { DocumentoResponse } from '../../../core/models/documentoResponse.model'
   selector: 'app-atender-caso',
   standalone: true,
   imports: [CommonModule, RouterLink, ReactiveFormsModule, SidebarFuncionario, CampanaNotificaciones],
-  templateUrl: './atender-caso.html'
+  templateUrl: './atender-caso.html',
+  styleUrl: './atender-caso.css'
 })
 export class AtenderCaso implements OnInit {
   
@@ -31,6 +32,7 @@ export class AtenderCaso implements OnInit {
   errorMensaje = '';
   guardando = false;
   documentos: DocumentoResponse[] = [];
+  archivoSeleccionado: File | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -109,9 +111,6 @@ export class AtenderCaso implements OnInit {
       return;
     }
 
-    
-
-    // getRawValue() lee todos los campos aunque idAreaDerivada esté deshabilitado
     this.errorMensaje = '';
     this.guardando = true;
     const raw = this.atencionForm.getRawValue();
@@ -121,6 +120,21 @@ export class AtenderCaso implements OnInit {
       nuevaPrioridad: raw.nuevaPrioridad || null
     };
 
+    if (this.archivoSeleccionado) {
+      this.documentoService.subirRespuesta(this.idCaso, this.archivoSeleccionado).subscribe({
+        next: () => this.ejecutarRegistroAtencion(payload),
+        error: (err) => {
+          this.errorMensaje = err.error?.mensaje ?? 'No se pudo subir el documento de respuesta.';
+          this.guardando = false;
+          this.cdr.detectChanges();
+        }
+      });
+    } else {
+      this.ejecutarRegistroAtencion(payload);
+    }
+  }
+
+  private ejecutarRegistroAtencion(payload: AtencionRequest): void {
     this.reclamoService.registrarAtencion(this.idCaso, payload).subscribe({
       next: () => {
         this.mensajeExito = '¡Atención registrada correctamente! Redirigiendo...';
@@ -153,6 +167,12 @@ export class AtenderCaso implements OnInit {
       this.errorMensaje = 'No se pudo descargar el archivo.';
       this.cdr.detectChanges();
     });
+  }
+
+  onArchivoSeleccionado(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.archivoSeleccionado = input.files && input.files.length > 0 ? input.files[0] : null;
+    console.log('Archivo capturado:', this.archivoSeleccionado);
   }
 
   /** Solo lectura: caso cerrado o asignado a otro funcionario. RESUELTO sigue editable para poder cerrarlo. */

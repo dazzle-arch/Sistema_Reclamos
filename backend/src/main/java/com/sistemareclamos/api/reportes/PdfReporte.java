@@ -36,13 +36,15 @@ public class PdfReporte {
 
             Map<String, Object> p = new HashMap<>();
             p.put("LOGO", logo);
-            p.put("GRAFICO", GraficoReporte.barras(datos.etiquetasGrafico(), datos.valoresGrafico()));
+            Image grafico = GraficoReporte.barras(datos.etiquetasGrafico(), datos.valoresGrafico());
+            p.put("GRAFICO", grafico);
             p.put("TITULO", datos.titulo());
             p.put("FILTROS", datos.filtros());
             p.put("ETIQUETA_TOTAL", datos.etiquetaTotal() + ":  " + String.format(PE, "%,d", datos.total()));
-            p.put("TITULO_GRAFICO", datos.titulo() + " (gráfico)");
+            p.put("TITULO_GRAFICO", grafico != null ? datos.titulo() + " (gráfico)" : "");
             p.put("SIN_DATOS", datos.filas().isEmpty() || datos.total() == 0
-                    ? "No hay reclamos en el período seleccionado." : "");
+                    ? "No hay reclamos en el período seleccionado."
+                    : "");
             p.put("GENERADO", "Documento confidencial  ·  Generado por " + generadoPor + "  ·  " + fechaHora);
 
             List<Map<String, ?>> filas = new ArrayList<>();
@@ -103,7 +105,10 @@ public class PdfReporte {
             JRDesignBand titulo = new JRDesignBand();
             titulo.setHeight(146);
             JRDesignImage img = new JRDesignImage(d);
-            img.setX(0); img.setY(0); img.setWidth(70); img.setHeight(80);
+            img.setX(0);
+            img.setY(0);
+            img.setWidth(70);
+            img.setHeight(80);
             img.setScaleImage(ScaleImageEnum.RETAIN_SHAPE);
             img.setOnErrorType(OnErrorTypeEnum.BLANK);
             img.setExpression(expr("$P{LOGO}", Image.class));
@@ -113,7 +118,10 @@ public class PdfReporte {
                     85, 38, 430, 16, 9, false, GRIS));
             titulo.addElement(campo("$P{FILTROS}", 85, 56, 430, 16, 9, false, GRIS, HorizontalTextAlignEnum.LEFT));
             JRDesignLine linea = new JRDesignLine(d);
-            linea.setX(0); linea.setY(90); linea.setWidth(515); linea.setHeight(1);
+            linea.setX(0);
+            linea.setY(90);
+            linea.setWidth(515);
+            linea.setHeight(1);
             linea.setForecolor(AZUL);
             linea.getLinePen().setLineWidth(2f);
             titulo.addElement(linea);
@@ -133,7 +141,8 @@ public class PdfReporte {
                 JRDesignStaticText t = texto(c.titulo(), x, 0, c.ancho(), 24, 9, true, Color.WHITE);
                 t.setMode(ModeEnum.OPAQUE);
                 t.setBackcolor(AZUL);
-                t.setHorizontalTextAlign(c.tipo() == Tipo.TEXTO ? HorizontalTextAlignEnum.LEFT : HorizontalTextAlignEnum.RIGHT);
+                t.setHorizontalTextAlign(
+                        c.tipo() == Tipo.TEXTO ? HorizontalTextAlignEnum.LEFT : HorizontalTextAlignEnum.RIGHT);
                 t.setVerticalTextAlign(VerticalTextAlignEnum.MIDDLE);
                 t.getLineBox().setLeftPadding(6);
                 t.getLineBox().setRightPadding(6);
@@ -166,7 +175,10 @@ public class PdfReporte {
             resumen.addElement(campo("$P{TITULO_GRAFICO}", 0, 34, 515, 16, 10, true, AZUL_OSCURO,
                     HorizontalTextAlignEnum.LEFT));
             JRDesignImage graf = new JRDesignImage(d);
-            graf.setX(0); graf.setY(54); graf.setWidth(515); graf.setHeight(212);
+            graf.setX(0);
+            graf.setY(54);
+            graf.setWidth(515);
+            graf.setHeight(212);
             graf.setScaleImage(ScaleImageEnum.RETAIN_SHAPE);
             graf.setOnErrorType(OnErrorTypeEnum.BLANK);
             graf.setExpression(expr("$P{GRAFICO}", Image.class));
@@ -177,7 +189,10 @@ public class PdfReporte {
             JRDesignBand pie = new JRDesignBand();
             pie.setHeight(26);
             JRDesignLine lineaPie = new JRDesignLine(d);
-            lineaPie.setX(0); lineaPie.setY(2); lineaPie.setWidth(515); lineaPie.setHeight(1);
+            lineaPie.setX(0);
+            lineaPie.setY(2);
+            lineaPie.setWidth(515);
+            lineaPie.setHeight(1);
             lineaPie.setForecolor(AZUL);
             pie.addElement(lineaPie);
             pie.addElement(campo("$P{GENERADO}", 0, 6, 400, 16, 8, false, GRIS, HorizontalTextAlignEnum.LEFT));
@@ -209,9 +224,12 @@ public class PdfReporte {
     }
 
     private static JRDesignTextField campo(String expresion, int x, int y, int w, int h, float tam,
-                                           boolean negrita, Color color, HorizontalTextAlignEnum alin) {
+            boolean negrita, Color color, HorizontalTextAlignEnum alin) {
         JRDesignTextField t = new JRDesignTextField();
-        t.setX(x); t.setY(y); t.setWidth(w); t.setHeight(h);
+        t.setX(x);
+        t.setY(y);
+        t.setWidth(w);
+        t.setHeight(h);
         t.setExpression(expr(expresion, String.class));
         t.setFontName(FUENTE);
         t.setFontSize(tam);
@@ -224,9 +242,12 @@ public class PdfReporte {
     }
 
     private static JRDesignStaticText texto(String contenido, int x, int y, int w, int h, float tam,
-                                            boolean negrita, Color color) {
+            boolean negrita, Color color) {
         JRDesignStaticText t = new JRDesignStaticText();
-        t.setX(x); t.setY(y); t.setWidth(w); t.setHeight(h);
+        t.setX(x);
+        t.setY(y);
+        t.setWidth(w);
+        t.setHeight(h);
         t.setText(contenido);
         t.setFontName(FUENTE);
         t.setFontSize(tam);
@@ -237,7 +258,8 @@ public class PdfReporte {
     }
 
     private static String formatear(Object v, Tipo tipo) {
-        if (v == null) return "";
+        if (v == null)
+            return "";
         return switch (tipo) {
             case ENTERO -> String.format(PE, "%,d", ((Number) v).longValue());
             case PORCENTAJE -> String.format(PE, "%.1f%%", ((Number) v).doubleValue());
@@ -249,7 +271,8 @@ public class PdfReporte {
     private static Image cargarLogo() {
         try (InputStream in = new ClassPathResource("reportes/logo-municipalidad.png").getInputStream()) {
             BufferedImage img = ImageIO.read(in);
-            // El archivo original es 1920x1080 con mucho margen blanco: se recorta al escudo y al nombre
+            // El archivo original es 1920x1080 con mucho margen blanco: se recorta al
+            // escudo y al nombre
             if (img.getWidth() == 1920 && img.getHeight() == 1080) {
                 return img.getSubimage(590, 120, 740, 840);
             }

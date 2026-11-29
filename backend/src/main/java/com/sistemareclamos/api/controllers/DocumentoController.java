@@ -1,6 +1,5 @@
 package com.sistemareclamos.api.controllers;
 
-
 import com.sistemareclamos.api.dtos.ArchivoDescarga;
 import com.sistemareclamos.api.dtos.DocumentoResponseDTO;
 import com.sistemareclamos.api.security.UsuarioPrincipal;
@@ -33,19 +32,19 @@ public class DocumentoController {
 
     @GetMapping("/{id}")
     public DocumentoResponseDTO obtenerPorId(@PathVariable Long id,
-                                             @AuthenticationPrincipal UsuarioPrincipal usuario) {
+            @AuthenticationPrincipal UsuarioPrincipal usuario) {
         return service.obtenerPorId(id, usuario);
     }
 
     @GetMapping("/reclamo/{idReclamo}")
     public List<DocumentoResponseDTO> listarPorReclamo(@PathVariable Long idReclamo,
-                                                       @AuthenticationPrincipal UsuarioPrincipal usuario) {
+            @AuthenticationPrincipal UsuarioPrincipal usuario) {
         return service.listarPorReclamo(idReclamo, usuario);
     }
 
     @GetMapping("/{id}/archivo")
     public ResponseEntity<Resource> descargar(@PathVariable Long id,
-                                              @AuthenticationPrincipal UsuarioPrincipal usuario) {
+            @AuthenticationPrincipal UsuarioPrincipal usuario) {
         ArchivoDescarga a = service.descargar(id, usuario);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(a.mime()))
@@ -58,8 +57,17 @@ public class DocumentoController {
     @PostMapping(value = "/evidencia", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public DocumentoResponseDTO subirEvidencia(@RequestParam Long codigo,
-                                               @RequestParam String dni,
-                                               @RequestParam("archivo") MultipartFile archivo) {
+            @RequestParam String dni,
+            @RequestParam("archivo") MultipartFile archivo) {
         return service.subirEvidencia(codigo, dni, archivo);
+    }
+
+    /** Privada: el funcionario adjunta el documento de respuesta a un reclamo. */
+    @PostMapping(value = "/reclamo/{idReclamo}/respuesta", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    public DocumentoResponseDTO subirRespuesta(@PathVariable Long idReclamo,
+            @RequestParam("archivo") MultipartFile archivo,
+            @AuthenticationPrincipal UsuarioPrincipal usuario) {
+        return service.subirRespuesta(idReclamo, archivo, usuario);
     }
 }

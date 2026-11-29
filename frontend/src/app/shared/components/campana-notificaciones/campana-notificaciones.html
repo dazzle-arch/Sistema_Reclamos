@@ -1,6 +1,17 @@
-<a routerLink="/notificaciones" class="campana" title="Notificaciones">
-    <i class="bi bi-bell-fill"></i>
+<button type="button"
+        class="btn btn-danger rounded-circle shadow position-fixed d-flex justify-content-center align-items-center"
+        style="top: 20px; right: 24px; width: 48px; height: 48px; z-index: 1050;"
+        title="Notificaciones"
+        (click)="abierto.set(true)">
+    <i class="bi bi-bell-fill fs-5"></i>
+
     @if (estado.noLeidas() > 0) {
-        <span class="contador">{{ estado.noLeidas() > 9 ? '9+' : estado.noLeidas() }}</span>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark">
+            {{ estado.noLeidas() }}
+        </span>
     }
-</a>
+</button>
+
+@if (abierto()) {
+    <app-notificaciones (cerrar)="abierto.set(false)"></app-notificaciones>
+}

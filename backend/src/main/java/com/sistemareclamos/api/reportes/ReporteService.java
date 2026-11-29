@@ -17,14 +17,16 @@ public class ReporteService {
     private static final DateTimeFormatter FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final DateTimeFormatter SELLO = DateTimeFormatter.ofPattern("yyyyMMdd-HHmm");
 
-    public record ArchivoReporte(byte[] bytes, String nombre, String mime) {}
+    public record ArchivoReporte(byte[] bytes, String nombre, String mime) {
+    }
 
     private final ReporteDatosService datosService;
+    private final ReporteEntidadesService entidades;
     private final PdfReporte pdf;
     private final ExcelReporte excel;
 
     public ArchivoReporte generar(String tipo, String formato, LocalDate desde, LocalDate hasta,
-                                  String estado, Long idArea, String generadoPor) {
+            String estado, Long idArea, String generadoPor) {
         // Fechas: por defecto, los últimos 30 días
         LocalDate fin = hasta != null ? hasta : LocalDate.now();
         LocalDate inicio = desde != null ? desde : fin.minusDays(30);
@@ -39,7 +41,8 @@ public class ReporteService {
         if (estado != null && !estado.isBlank()) {
             estadoOk = estado.trim().toUpperCase();
             if (!ReporteDatosService.ESTADOS.contains(estadoOk)) {
-                throw new SolicitudInvalidaException("Estado no permitido. Valores válidos: " + ReporteDatosService.ESTADOS);
+                throw new SolicitudInvalidaException(
+                        "Estado no permitido. Valores válidos: " + ReporteDatosService.ESTADOS);
             }
         }
 
@@ -49,6 +52,15 @@ public class ReporteService {
             case "area" -> datosService.porArea(inicio, fin, estadoOk);
             case "categoria" -> datosService.porCategoria(inicio, fin);
             case "funcionario" -> datosService.porFuncionario(inicio, fin, idArea);
+            case "reclamos" -> entidades.reclamos();
+            case "ciudadanos" -> entidades.ciudadanos();
+            case "usuarios" -> entidades.usuarios();
+            case "areas" -> entidades.areas();
+            case "categorias" -> entidades.categorias();
+            case "roles" -> entidades.roles();
+            case "seguimientos" -> entidades.seguimientos();
+            case "notificaciones" -> entidades.notificaciones();
+            case "documentos" -> entidades.documentos();
             default -> throw new SolicitudInvalidaException("Tipo de reporte no válido");
         };
 

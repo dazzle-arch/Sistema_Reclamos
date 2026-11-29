@@ -72,10 +72,26 @@
                 </ul>
 
                 <h6 class="fw-bold text-primary">Reportes por entidad</h6>
-                <div class="border rounded p-3 text-muted small">
-                    Próximamente: listados de reclamos, ciudadanos, usuarios, áreas, categorías, roles,
-                    seguimientos, notificaciones y documentos.
-                </div>
+                <ul class="list-group">
+                    @for (r of reportesEntidad; track r.tipo) {
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                        <div>
+                            <div class="fw-bold">{{ r.nombre }}</div>
+                            <small class="text-muted">{{ r.descripcion }}</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-primary" style="min-width: 74px;"
+                                    [disabled]="ocupado() !== ''" (click)="descargar(r, 'pdf')">
+                                {{ ocupado() === r.tipo + 'pdf' ? 'Generando...' : 'PDF' }}
+                            </button>
+                            <button class="btn btn-sm btn-success" style="min-width: 74px;"
+                                    [disabled]="ocupado() !== ''" (click)="descargar(r, 'xlsx')">
+                                {{ ocupado() === r.tipo + 'xlsx' ? 'Generando...' : 'Excel' }}
+                            </button>
+                        </div>
+                    </li>
+                    }
+                </ul>
             </div>
         </div>
     </div>

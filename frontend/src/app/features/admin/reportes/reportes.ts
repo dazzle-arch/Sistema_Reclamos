@@ -32,6 +32,18 @@ export class Reportes implements OnInit {
       descripcion: 'Casos abiertos, resueltos y cerrados por funcionario.', usaArea: true },
   ];
 
+  readonly reportesEntidad: Reporte[] = [
+    { tipo: 'reclamos', nombre: 'Reclamos', descripcion: 'Listado completo de reclamos registrados.' },
+    { tipo: 'ciudadanos', nombre: 'Ciudadanos', descripcion: 'Padrón de ciudadanos registrados en el sistema.' },
+    { tipo: 'usuarios', nombre: 'Usuarios', descripcion: 'Funcionarios y administradores con su rol y área.' },
+    { tipo: 'areas', nombre: 'Áreas', descripcion: 'Catálogo de áreas municipales.' },
+    { tipo: 'categorias', nombre: 'Categorías', descripcion: 'Categorías de reclamos y sus plazos de atención.' },
+    { tipo: 'roles', nombre: 'Roles', descripcion: 'Roles configurados en el sistema.' },
+    { tipo: 'seguimientos', nombre: 'Seguimientos', descripcion: 'Historial de acciones y atenciones registradas.' },
+    { tipo: 'notificaciones', nombre: 'Notificaciones', descripcion: 'Registro de notificaciones enviadas y su estado.' },
+    { tipo: 'documentos', nombre: 'Documentos', descripcion: 'Evidencias ciudadanas y respuestas institucionales.' },
+  ];
+
   readonly estados = [
     { valor: 'REGISTRADO', texto: 'Registrado' },
     { valor: 'EN_PROCESO', texto: 'En proceso' },

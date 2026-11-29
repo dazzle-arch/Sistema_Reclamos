@@ -22,6 +22,12 @@ export class DocumentoService {
         return this.http.get<DocumentoResponse[]>(`${this.apiUrl}/reclamo/${idReclamo}`);
     }
 
+    subirRespuesta(idReclamo: number, archivo: File): Observable<DocumentoResponse> {
+        const datos = new FormData();
+        datos.append('archivo', archivo);
+        return this.http.post<DocumentoResponse>(`${this.apiUrl}/reclamo/${idReclamo}/respuesta`, datos);
+    }
+
     /** Descarga con el token (por eso va por HttpClient y no con un enlace directo). */
     descargar(doc: DocumentoResponse, alError: () => void): void {
         this.http.get(`${this.apiUrl}/${doc.idDocumento}/archivo`, { responseType: 'blob' }).subscribe({

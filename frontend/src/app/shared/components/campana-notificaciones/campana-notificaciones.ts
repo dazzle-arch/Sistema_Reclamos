@@ -1,16 +1,17 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, signal, OnDestroy, OnInit } from '@angular/core';
 import { Subscription, catchError, of, switchMap, timer } from 'rxjs';
 import { NotificacionService } from '../../../core/services/notificacion';
 import { NotificacionEstadoService } from '../../../core/services/notificacion-estado';
+import { Notificaciones } from '../../../features/admin/notificaciones/notificaciones';
 
 @Component({
-  imports: [RouterLink],
+  imports: [Notificaciones],
   selector: 'app-campana-notificaciones',
   styleUrl: './campana-notificaciones.css',
   templateUrl: './campana-notificaciones.html',
 })
 export class CampanaNotificaciones implements OnInit {
+  abierto = signal(false);
   private sub?: Subscription;
 
   constructor(

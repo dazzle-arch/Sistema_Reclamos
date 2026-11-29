@@ -1,62 +1,75 @@
-<main class="panel-container d-flex justify-content-center align-items-center py-5">
-    <div class="card shadow-sm d-flex flex-row" style="width: 1500px; min-height: 800px;">
+<!-- Fondo oscuro que cierra el modal al hacer clic afuera -->
+<div class="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
+     style="background-color: rgba(0, 0, 0, 0.5); z-index: 1060;"
+     (click)="cerrar.emit()">
 
-        @if (esAdmin) {
-            <app-sidebar-admin></app-sidebar-admin>
-        } @else {
-            <app-sidebar-funcionario></app-sidebar-funcionario>
-        }
-        <app-campana-notificaciones></app-campana-notificaciones>
+    <!-- Ventana emergente (stopPropagation evita que se cierre al hacer clic adentro) -->
+    <div class="card shadow-lg border-0 d-flex flex-column"
+         style="width: 92%; max-width: 650px; max-height: 82vh; border-radius: 0.75rem;"
+         (click)="$event.stopPropagation()">
 
-        <div class="content flex-grow-1 p-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h4 class="fw-bold m-0">Notificaciones</h4>
-                <button class="btn btn-outline-danger btn-sm" (click)="marcarTodas()">
+        <!-- Cabecera fija -->
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 px-4 border-bottom">
+            <h5 class="fw-bold text-danger m-0">Notificaciones</h5>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-danger btn-sm" (click)="marcarTodas()">
                     Marcar todas como leídas
                 </button>
+                <button type="button" class="btn-close" aria-label="Cerrar" (click)="cerrar.emit()"></button>
             </div>
+        </div>
 
-            <div class="d-flex gap-3 mb-4">
-                <select class="form-select" style="max-width: 200px;"
-                        (change)="filtro.set($any($event.target).value)">
-                    <option value="todas" selected>Todas</option>
-                    <option value="no-leidas">No leídas</option>
-                </select>
-            </div>
+        <!-- Filtro fijo -->
+        <div class="px-4 py-2 bg-light border-bottom d-flex justify-content-between align-items-center">
+            <select class="form-select form-select-sm" style="max-width: 180px;"
+                    (change)="filtro.set($any($event.target).value)">
+                <option value="todas" selected>Todas</option>
+                <option value="no-leidas">No leídas</option>
+            </select>
+            <small class="text-muted">{{ visibles().length }} resultado(s)</small>
+        </div>
 
+        <!-- Lista con scroll independiente -->
+        <div class="card-body p-0 overflow-auto">
             @if (cargando()) {
-                <p class="text-muted">Cargando notificaciones...</p>
+                <div class="text-center py-4 text-muted">
+                    <div class="spinner-border spinner-border-sm text-danger me-2"></div>
+                    Cargando notificaciones...
+                </div>
             } @else if (error()) {
-                <p class="text-danger">No se pudieron cargar las notificaciones</p>
+                <div class="p-4 text-center text-danger">
+                    No se pudieron cargar las notificaciones.
+                </div>
             } @else {
-            <div class="list-group">
-                @for (n of visibles(); track n.idNotificacion) {
-                <div class="list-group-item notificaciones-item"
-                    [class.bg-light]="!n.leida"
-                    style="cursor: pointer;"
-                    (click)="marcar(n)">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <p class="mb-1" [class.fw-bold]="!n.leida">{{ n.asunto }}</p>
-                            <p class="mb-1 small">{{ n.mensaje }}</p>
-                            <p class="mb-0 small text-muted">
-                                Reclamo N° {{ n.idReclamo }} · {{ n.fechaEnvio | date:'dd/MM/yyyy HH:mm' }}
-                            </p>
+                <div class="list-group list-group-flush">
+                    @for (n of visibles(); track n.idNotificacion) {
+                    <div class="list-group-item list-group-item-action px-4 py-3"
+                         [class.bg-light]="!n.leida"
+                         style="cursor: pointer;"
+                         (click)="marcar(n)">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <p class="mb-1" [class.fw-bold]="!n.leida">{{ n.asunto }}</p>
+                                <p class="mb-1 small text-secondary">{{ n.mensaje }}</p>
+                                <p class="mb-0 small text-muted">
+                                    Reclamo N° {{ n.idReclamo }} · {{ n.fechaEnvio | date:'dd/MM/yyyy HH:mm' }}
+                                </p>
+                            </div>
+                            @if (n.leida) {
+                                <span class="badge bg-secondary">Leída</span>
+                            } @else {
+                                <span class="badge bg-danger">Nueva</span>
+                            }
                         </div>
-                        @if (n.leida) {
-                            <span class="badge bg-secondary">Leída</span>
-                        } @else {
-                            <span class="badge bg-danger">Nueva</span>
-                        }
                     </div>
+                    } @empty {
+                    <div class="text-muted text-center py-5">
+                        {{ filtro() === 'no-leidas' ? 'No tienes notificaciones sin leer.' : 'No tienes notificaciones.' }}
+                    </div>
+                    }
                 </div>
-                } @empty {
-                <div class="list-group-item text-muted text-center py-4">
-                    {{ filtro() === 'no-leidas' ? 'No tienes notificaciones sin leer.' : 'No tienes notificaciones.' }}
-                </div>
-                }
-            </div>
             }
         </div>
+
     </div>
-</main>
+</div>

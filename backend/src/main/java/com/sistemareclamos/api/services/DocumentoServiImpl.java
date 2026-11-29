@@ -28,7 +28,7 @@ import java.util.List;
 public class DocumentoServiImpl implements DocumentoService {
 
     private static final String ORIGEN_EVIDENCIA = "EVIDENCIA";
-
+    private static final String ORIGEN_RESPUESTA = "RESPUESTA";
     private final DocumentoRepository repository;
     private final ReclamoRepository reclamoRepository;
     private final AccesoReclamo acceso;
@@ -57,7 +57,6 @@ public class DocumentoServiImpl implements DocumentoService {
     @Override
     @Transactional
     public DocumentoResponseDTO subirEvidencia(Long codigo, String dni, MultipartFile archivo) {
-        // Mismo mensaje si falla el código o el DNI: no se revela cuál existe
         Reclamo reclamo = reclamoRepository.findByIdReclamoAndCiudadanoDni(codigo, dni.trim())
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró un reclamo con esos datos"));
 
@@ -68,13 +67,34 @@ public class DocumentoServiImpl implements DocumentoService {
             throw new ConflictoException("Este reclamo ya tiene evidencia adjunta");
         }
 
+        return guardarDocumento(reclamo, archivo, ORIGEN_EVIDENCIA, "Evidencia adjunta por el ciudadano");
+    }
+
+    @Override
+    @Transactional
+    public DocumentoResponseDTO subirRespuesta(Long idReclamo, MultipartFile archivo, UsuarioPrincipal usuario) {
+        Reclamo reclamo = reclamoRepository.findById(idReclamo)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Reclamo no encontrado con id: " + idReclamo));
+
+        acceso.verificarGestion(reclamo, usuario);
+
+        if ("CERRADO".equals(reclamo.getEstado())) {
+            throw new SolicitudInvalidaException("No se pueden adjuntar documentos a un reclamo cerrado");
+        }
+
+        return guardarDocumento(reclamo, archivo, ORIGEN_RESPUESTA,
+                "Documento de respuesta adjunto por el funcionario");
+    }
+
+    private DocumentoResponseDTO guardarDocumento(Reclamo reclamo, MultipartFile archivo,
+            String origen, String descripcion) {
         AlmacenArchivos.Guardado g = almacen.guardar(archivo);
 
-        // Si la transacción no se confirma, el archivo no queda huérfano en disco
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCompletion(int status) {
-                if (status != STATUS_COMMITTED) almacen.eliminar(g.nombreGuardado());
+                if (status != STATUS_COMMITTED)
+                    almacen.eliminar(g.nombreGuardado());
             }
         });
 
@@ -84,8 +104,8 @@ public class DocumentoServiImpl implements DocumentoService {
         d.setTipoArchivo(g.mime());
         d.setRutaArchivo(g.nombreGuardado());
         d.setTamanio(g.tamanio());
-        d.setOrigen(ORIGEN_EVIDENCIA);
-        d.setDescripcion("Evidencia adjunta por el ciudadano");
+        d.setOrigen(origen);
+        d.setDescripcion(descripcion);
         d.setFechaCarga(LocalDateTime.now());
         return toResponse(repository.save(d));
     }
@@ -111,7 +131,6 @@ public class DocumentoServiImpl implements DocumentoService {
                 d.getFechaCarga(),
                 d.getReclamo().getIdReclamo(),
                 d.getOrigen(),
-                d.getTamanio()
-        );
+                d.getTamanio());
     }
 }

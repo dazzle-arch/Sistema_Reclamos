@@ -1,5 +1,5 @@
-<main class="panel-container d-flex justify-content-center align-items-center py-5">
-    <div class="card shadow-sm d-flex flex-row" style="width: 1500px; min-height: 800px;">
+<main class="panel-container d-flex justify-content-center align-items-center py-4">
+    <div class="card shadow-sm d-flex flex-row" style="width: 1350px; max-width: 100%; min-height: 720px;">
 
         <app-sidebar-funcionario></app-sidebar-funcionario>
         <app-campana-notificaciones></app-campana-notificaciones>
@@ -32,9 +32,8 @@
                         <h6 class="fw-bold text-danger">Datos del ciudadano</h6>
                         <p class="mb-1"><span class="fw-bold">Nombre:</span> {{ reclamo.nombreCiudadano }}</p>
                         <p class="mb-1"><span class="fw-bold">DNI:</span> {{ reclamo.dniCiudadano }}</p>
-                        <!-- Teléfono y Correo están quemados porque aún no viajan en el DTO, pero mantenemos tu diseño -->
-                        <p class="mb-1"><span class="fw-bold">Teléfono:</span> 987654321</p>
-                        <p class="mb-0"><span class="fw-bold">Correo:</span> maria.lopez@email.com</p>
+                        <p class="mb-1"><span class="fw-bold">Teléfono:</span> {{ reclamo.telefonoCiudadano }}</p>
+                        <p class="mb-0"><span class="fw-bold">Correo:</span> {{ reclamo.correoCiudadano }}</p>
                     </div>
                 </div>
 
@@ -42,9 +41,12 @@
                     <div class="border rounded p-3 h-100">
                         <h6 class="fw-bold text-danger">Datos del reclamo</h6>
                         <p class="mb-1"><span class="fw-bold">Categoría:</span> {{ reclamo.nombreCategoria }}</p>
-                        <p class="mb-1"><span class="fw-bold">Fecha:</span> {{ reclamo.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}</p>
-                        <p class="mb-1"><span class="fw-bold">Prioridad:</span> <span class="badge bg-warning text-dark">{{ reclamo.prioridad }}</span></p>
-                        <p class="mb-0"><span class="fw-bold">Estado actual:</span> <span class="badge bg-secondary">{{ reclamo.estado }}</span></p>
+                        <p class="mb-1"><span class="fw-bold">Fecha:</span> {{ reclamo.fechaRegistro | date:'dd/MM/yyyy
+                            HH:mm' }}</p>
+                        <p class="mb-1"><span class="fw-bold">Prioridad:</span> <span
+                                class="badge bg-warning text-dark">{{ reclamo.prioridad }}</span></p>
+                        <p class="mb-0"><span class="fw-bold">Estado actual:</span> <span class="badge bg-secondary">{{
+                                reclamo.estado }}</span></p>
                         <p class="mb-1"><span class="fw-bold">Teléfono:</span> {{ reclamo.telefonoCiudadano }}</p>
                         <p class="mb-0"><span class="fw-bold">Correo:</span> {{ reclamo.correoCiudadano }}</p>
                     </div>
@@ -58,16 +60,27 @@
 
             <!-- Bloque original de evidencia restaurado -->
             <div class="border rounded p-3 mb-4">
-                <h6 class="fw-bold text-danger">Evidencia adjunta</h6>
-                @for (d of documentos; track d.idDocumento) {
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span>{{ d.nombreArchivo }}
-                        @if (d.tamanio) { <small class="text-muted">({{ (d.tamanio / 1024) | number:'1.0-0' }} KB)</small> }
-                    </span>
-                    <button type="button" class="btn btn-sm btn-outline-danger" (click)="descargarDocumento(d)">Descargar</button>
+                <h6 class="fw-bold text-danger mb-3">Documentos del caso</h6>
+
+                @for (doc of documentos; track doc.idDocumento) {
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div>
+                        @if (doc.origen === 'RESPUESTA') {
+                        <span class="badge bg-success me-2">Respuesta institucional</span>
+                        } @else {
+                        <span class="badge bg-primary me-2">Evidencia ciudadana</span>
+                        }
+                        <span class="fw-semibold">{{ doc.nombreArchivo }}</span>
+                        <small class="d-block text-muted">
+                            {{ doc.descripcion }} · {{ doc.fechaCarga | date:'dd/MM/yyyy HH:mm' }}
+                        </small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger" (click)="descargarDocumento(doc)">
+                        Descargar
+                    </button>
                 </div>
                 } @empty {
-                <span class="text-muted">Sin evidencia adjunta</span>
+                <span class="text-muted">Sin documentos adjuntos</span>
                 }
             </div>
 
@@ -99,9 +112,9 @@
             </table>
 
             @if (!esSoloLectura) {
-                @if (errorMensaje) {
-                    <div class="alert alert-danger">{{ errorMensaje }}</div>
-                }
+            @if (errorMensaje) {
+            <div class="alert alert-danger">{{ errorMensaje }}</div>
+            }
             <h6 class="fw-bold text-danger">Registrar atención</h6>
             <form class="border rounded p-3" [formGroup]="atencionForm" (ngSubmit)="guardarAtencion()">
 
@@ -157,7 +170,8 @@
                 <div class="row mb-3 align-items-center">
                     <label class="col-3 text-end fw-bold">DOCUMENTO DE RESPUESTA</label>
                     <div class="col-9">
-                        <input type="file" class="form-control">
+                        <input type="file" class="form-control" [disabled]="esSoloLectura"
+                            (change)="onArchivoSeleccionado($event)">
                         <div class="form-text">Opcional</div>
                     </div>
                 </div>
@@ -184,16 +198,17 @@
                 </div>
             </form>
             } @else {
-                <div class="alert alert-secondary d-flex align-items-center mt-4 mb-0" role="alert">
-                    <i class="bi bi-lock-fill me-2"></i>
-                    <span>
-                        @if (esDeOtro) {
-                            Este reclamo está asignado a <strong>{{ reclamo.nombreUsuarioAsignado }}</strong>. Solo puedes consultarlo.
-                        } @else {
-                            Este reclamo está <strong>{{ reclamo.estado }}</strong> y no admite nuevas atenciones.
-                        }
-                    </span>
-                </div>
+            <div class="alert alert-secondary d-flex align-items-center mt-4 mb-0" role="alert">
+                <i class="bi bi-lock-fill me-2"></i>
+                <span>
+                    @if (esDeOtro) {
+                    Este reclamo está asignado a <strong>{{ reclamo.nombreUsuarioAsignado }}</strong>. Solo puedes
+                    consultarlo.
+                    } @else {
+                    Este reclamo está <strong>{{ reclamo.estado }}</strong> y no admite nuevas atenciones.
+                    }
+                </span>
+            </div>
             }
             } @else {
             <div class="alert alert-danger mt-4">
