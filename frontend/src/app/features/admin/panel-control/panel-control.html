@@ -1,5 +1,5 @@
-<main class="panel-container d-flex justify-content-center align-items-center py-5">
-    <div class="card shadow-sm d-flex flex-row" style="width: 1500px; min-height: 800px;">
+<main class="panel-container d-flex justify-content-center align-items-center py-5 px-3">
+    <div class="card shadow-sm d-flex flex-row" style="max-width: 1500px; width: 100%; min-height: 800px;">
 
         <app-sidebar-admin></app-sidebar-admin>
         <app-campana-notificaciones></app-campana-notificaciones>
@@ -8,28 +8,32 @@
             @if (cargando()) {
                 <p class="text-muted">Cargando panel...</p>
             }
+
             @if (error()) {
-                <div class="alert alert-danger">{{ error() }}</div>
+                <div class="alert alert-danger" role="alert">{{ error() }}</div>
             }
 
-            <div class="row">
+            <div class="row g-4 align-items-stretch">
                 <div class="col-4">
                     <div class="border rounded p-3 h-100">
                         <h6 class="fw-bold mb-3">Resumen de los últimos 7 días</h6>
+
                         @if (resumen(); as r) {
-                        <ul class="list-unstyled small mb-3">
-                            <li class="mb-2"><span class="fw-bold">{{ r.semana.nuevos }}</span> reclamos nuevos</li>
-                            <li class="mb-2"><span class="fw-bold">{{ r.semana.enProceso }}</span> puestos en proceso</li>
-                            <li class="mb-2"><span class="fw-bold">{{ r.semana.resueltos }}</span> resueltos</li>
-                            <li class="mb-2"><span class="fw-bold">{{ r.semana.cerrados }}</span> cerrados</li>
-                            <li><span class="fw-bold text-danger">{{ r.semana.fueraDePlazo }}</span> abiertos fuera de plazo</li>
-                        </ul>
-                        <hr>
-                        <ul class="list-unstyled small mb-0">
-                            <li class="mb-2"><span class="fw-bold">{{ r.total }}</span> reclamos en total</li>
-                            <li class="mb-2"><span class="fw-bold text-warning">{{ r.sinAsignar }}</span> sin asignar</li>
-                            <li><span class="fw-bold text-danger">{{ r.muyAltaAbiertos }}</span> de prioridad muy alta abiertos</li>
-                        </ul>
+                            <ul class="list-unstyled small mb-3">
+                                <li class="mb-2"><span class="fw-bold">{{ r.semana.nuevos }}</span> reclamos nuevos</li>
+                                <li class="mb-2"><span class="fw-bold">{{ r.semana.enProceso }}</span> puestos en proceso</li>
+                                <li class="mb-2"><span class="fw-bold">{{ r.semana.resueltos }}</span> resueltos</li>
+                                <li class="mb-2"><span class="fw-bold">{{ r.semana.cerrados }}</span> cerrados</li>
+                                <li><span class="fw-bold text-danger">{{ r.semana.fueraDePlazo }}</span> abiertos fuera de plazo</li>
+                            </ul>
+                            <hr>
+                            <ul class="list-unstyled small mb-0">
+                                <li class="mb-2"><span class="fw-bold">{{ r.total }}</span> reclamos en total</li>
+                                <li class="mb-2"><span class="fw-bold text-warning">{{ r.sinAsignar }}</span> sin asignar</li>
+                                <li><span class="fw-bold text-danger">{{ r.muyAltaAbiertos }}</span> de prioridad muy alta abiertos</li>
+                            </ul>
+                        } @else if (!cargando()) {
+                            <p class="small text-muted mb-0">Sin datos de resumen disponibles.</p>
                         }
                     </div>
                 </div>
@@ -45,7 +49,7 @@
                 </div>
             </div>
 
-            <div class="row mt-4">
+            <div class="row g-4 mt-2">
                 <div class="col-6">
                     <p class="small text-center fw-bold mb-1">Reclamos por estado</p>
                     <canvas id="barChart"></canvas>
@@ -54,7 +58,7 @@
                 <div class="col-6">
                     <p class="small text-center fw-bold mb-1">Cumplimiento de plazos (casos cerrados)</p>
                     @if (sinCerrados()) {
-                        <p class="small text-center text-muted">Aún no hay casos cerrados con historial.</p>
+                        <p class="small text-center text-muted mb-2">Aún no hay casos cerrados con historial.</p>
                     }
                     <canvas id="doughnutChart"></canvas>
                 </div>

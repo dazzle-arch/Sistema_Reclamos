@@ -37,4 +37,36 @@ public class CorreoService {
             log.error("No se pudo enviar el correo a {}: {}", destinatario, e.getMessage());
         }
     }
+
+    public void notificarReclamoRegistrado(String correoCiudadano, String nombreCiudadano, Long codigoReclamo, String asuntoReclamo) {
+        String asunto = "Reclamo registrado #" + codigoReclamo;
+        String cuerpo = String.format(
+                "Hola %s,\n\n" +
+                        "Tu reclamo ha sido registrado correctamente en el sistema.\n" +
+                        "Código de reclamo: #%d\n" +
+                        "Asunto: %s\n\n" +
+                        "Te notificaremos cuando sea asignado a un funcionario para su atención.\n\n" +
+                        "Saludos cordiales,\nSistema de Reclamos",
+                nombreCiudadano != null && !nombreCiudadano.isBlank() ? nombreCiudadano : "Ciudadano",
+                codigoReclamo,
+                asuntoReclamo
+        );
+        enviarCorreo(correoCiudadano, asunto, cuerpo);
+    }
+
+    public void notificarReclamoAsignado(String correoFuncionario, String nombreFuncionario, Long codigoReclamo, String asuntoReclamo) {
+        String asunto = "Nuevo reclamo asignado #" + codigoReclamo;
+        String cuerpo = String.format(
+                "Hola %s,\n\n" +
+                        "Se te ha asignado un nuevo reclamo para su revisión y atención.\n" +
+                        "Código de reclamo: #%d\n" +
+                        "Asunto: %s\n\n" +
+                        "Ingresa al sistema para gestionar el caso.\n\n" +
+                        "Saludos cordiales,\nSistema de Reclamos",
+                nombreFuncionario != null && !nombreFuncionario.isBlank() ? nombreFuncionario : "Funcionario",
+                codigoReclamo,
+                asuntoReclamo
+        );
+        enviarCorreo(correoFuncionario, asunto, cuerpo);
+    }
 }
