@@ -1,179 +1,215 @@
-<main class="panel-container d-flex justify-content-center align-items-center py-5">
+<main class="panel-container d-flex justify-content-center align-items-start py-4 px-3 bg-light min-vh-100">
     <app-campana-notificaciones></app-campana-notificaciones>
 
-    <div class="card shadow-sm d-flex flex-row" style="width: 1500px; min-height: 800px;">
+    <div class="card border-0 shadow d-flex flex-row w-100 overflow-hidden" style="max-width: 1560px; min-height: 820px; border-radius: 14px;">
 
         <app-sidebar-admin></app-sidebar-admin>
 
-        <div class="content flex-grow-1 p-4">
-            <div class="row g-4">
+        <div class="content flex-grow-1 p-4 p-lg-5 bg-white">
+            
+            <!-- Cabecera de sección -->
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Configuración del Sistema</h4>
+                    <p class="text-muted small mb-0">Administra los roles de usuario, áreas internas y categorías de reclamos.</p>
+                </div>
+            </div>
 
-                <!-- ============ ROLES ============ -->
-                <div class="col-6">
-                    <h5 class="fw-bold text-danger mb-3">Roles</h5>
+            <!-- Grid de 3 columnas simétricas -->
+            <div class="row g-4 align-items-stretch">
 
-                    <div class="border rounded p-3 mb-3">
-                        <div class="mb-2">
-                            <label class="form-label fw-bold">Nombre</label>
-                            <input type="text" class="form-control" name="rolNombre" [(ngModel)]="rolForm.nombre">
+                <!-- ============ 1. ROLES ============ -->
+                <div class="col-12 col-lg-6 col-xl-4 d-flex">
+                    <div class="card border shadow-sm w-100 rounded-3 d-flex flex-column">
+                        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="fw-bold text-danger mb-0 text-uppercase tracking-wide">Roles</h6>
+                            <span class="badge bg-danger-subtle text-danger rounded-pill">{{ roles().length }}</span>
                         </div>
-                        <div class="mb-2">
-                            <label class="form-label fw-bold">Descripción</label>
-                            <input type="text" class="form-control" name="rolDescripcion"
-                                [(ngModel)]="rolForm.descripcion">
-                        </div>
 
-                        <div class="text-end">
-                            @if (rolEditandoId !== null) {
-                            <button class="btn btn-outline-secondary me-2" (click)="cancelarRol()">Cancelar</button>
-                            }
-                            <button class="btn btn-danger fw-bold px-4" (click)="guardarRol()">
-                                {{ rolEditandoId !== null ? 'Actualizar rol' : 'Guardar rol' }}
-                            </button>
+                        <div class="card-body d-flex flex-column">
+                            <!-- Formulario compacto -->
+                            <div class="bg-light rounded-3 p-3 mb-4 border">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold text-secondary mb-1">Nombre</label>
+                                    <input type="text" class="form-control form-control-sm" placeholder="Ej. Administrador"
+                                        name="rolNombre" [(ngModel)]="rolForm.nombre">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-secondary mb-1">Descripción</label>
+                                    <input type="text" class="form-control form-control-sm" placeholder="Breve descripción del rol"
+                                        name="rolDescripcion" [(ngModel)]="rolForm.descripcion">
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2">
+                                    @if (rolEditandoId !== null) {
+                                    <button class="btn btn-sm btn-outline-secondary px-3" (click)="cancelarRol()">Cancelar</button>
+                                    }
+                                    <button class="btn btn-sm btn-danger fw-semibold px-3" (click)="guardarRol()">
+                                        {{ rolEditandoId !== null ? 'Actualizar' : 'Guardar rol' }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tabla limpia -->
+                            <div class="table-responsive flex-grow-1">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light border-bottom">
+                                        <tr class="small text-uppercase text-secondary">
+                                            <th class="ps-2">Nombre</th>
+                                            <th>Descripción</th>
+                                            <th class="text-end pe-2">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        @for (rol of roles(); track rol.idRol) {
+                                        <tr>
+                                            <td class="fw-semibold text-dark ps-2">{{ rol.nombre }}</td>
+                                            <td class="text-muted">{{ rol.descripcion }}</td>
+                                            <td class="text-end text-nowrap pe-2">
+                                                <button class="btn btn-sm btn-outline-secondary me-1" title="Editar"
+                                                    (click)="editarRol(rol)">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger" title="Eliminar"
+                                                    (click)="eliminarRol(rol.idRol)">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                        } @empty {
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-4">Sin roles registrados</td>
+                                        </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
-
-                    <table class="table table-bordered text-center table-hover align-middle">
-                        <thead>
-                            <tr class="table-danger">
-                                <th>Nombre</th>
-                                <th>Descripción</th>
-                                <th>Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (rol of roles(); track rol.idRol) {
-                            <tr>
-                                <td>{{ rol.nombre }}</td>
-                                <td>{{ rol.descripcion }}</td>
-                                <td class="text-nowrap">
-                                    <div class="d-flex justify-content-center gap-2">
-                                        <button class="btn btn-sm btn-outline-danger" style="min-width: 76px;"
-                                            (click)="editarRol(rol)">Editar</button>
-                                        <button class="btn btn-sm btn-danger" style="min-width: 76px;"
-                                            (click)="eliminarRol(rol.idRol)">Eliminar</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            } @empty {
-                            <tr>
-                                <td colspan="4" class="text-muted">Sin roles registrados</td>
-                            </tr>
-                            }
-                        </tbody>
-                    </table>
                 </div>
 
-                <!-- ============ ÁREAS ============ -->
-                <div class="col-6">
-                    <h5 class="fw-bold text-danger mb-3">Áreas</h5>
+                <!-- ============ 2. ÁREAS ============ -->
+                <div class="col-12 col-lg-6 col-xl-4 d-flex">
+                    <div class="card border shadow-sm w-100 rounded-3 d-flex flex-column">
+                        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="fw-bold text-danger mb-0 text-uppercase">Áreas</h6>
+                            <span class="badge bg-danger-subtle text-danger rounded-pill">{{ areas().length }}</span>
+                        </div>
 
-                    <div class="border rounded p-3 mb-3">
-                        <div class="mb-2">
-                            <label class="form-label fw-bold">Nombre</label>
-                            <input type="text" class="form-control" name="areaNombre" [(ngModel)]="areaForm.nombre">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Descripción</label>
-                            <input type="text" class="form-control" name="areaDescripcion"
-                                [(ngModel)]="areaForm.descripcion">
-                        </div>
-                        <div class="text-end">
-                            @if (areaEditandoId !== null) {
-                            <button class="btn btn-outline-secondary me-2" (click)="cancelarArea()">Cancelar</button>
-                            }
-                            <button class="btn btn-danger fw-bold px-4" (click)="guardarArea()">
-                                {{ areaEditandoId !== null ? 'Actualizar área' : 'Guardar área' }}
-                            </button>
+                        <div class="card-body d-flex flex-column">
+                            <div class="bg-light rounded-3 p-3 mb-4 border">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold text-secondary mb-1">Nombre</label>
+                                    <input type="text" class="form-control form-control-sm" placeholder="Ej. Atención al Ciudadano"
+                                        name="areaNombre" [(ngModel)]="areaForm.nombre">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-secondary mb-1">Descripción</label>
+                                    <input type="text" class="form-control form-control-sm" placeholder="Funciones del área"
+                                        name="areaDescripcion" [(ngModel)]="areaForm.descripcion">
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2">
+                                    @if (areaEditandoId !== null) {
+                                    <button class="btn btn-sm btn-outline-secondary px-3" (click)="cancelarArea()">Cancelar</button>
+                                    }
+                                    <button class="btn btn-sm btn-danger fw-semibold px-3" (click)="guardarArea()">
+                                        {{ areaEditandoId !== null ? 'Actualizar' : 'Guardar área' }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive flex-grow-1">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light border-bottom">
+                                        <tr class="small text-uppercase text-secondary">
+                                            <th class="ps-2">Nombre</th>
+                                            <th>Descripción</th>
+                                            <th class="text-end pe-2">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        @for (area of areas(); track area.idArea) {
+                                        <tr>
+                                            <td class="fw-semibold text-dark ps-2">{{ area.nombre }}</td>
+                                            <td class="text-muted">{{ area.descripcion }}</td>
+                                            <td class="text-end text-nowrap pe-2">
+                                                <button class="btn btn-sm btn-outline-secondary me-1"
+                                                    (click)="editarArea(area)">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger"
+                                                    (click)="eliminarArea(area.idArea)">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                        } @empty {
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-4">Sin áreas registradas</td>
+                                        </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
-
-                    <table class="table table-bordered text-center table-hover align-middle">
-                        <thead>
-                            <tr class="table-danger">
-                                <th>Nombre</th>
-                                <th>Descripción</th>
-                                <th>Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (area of areas(); track area.idArea) {
-                            <tr>
-                                <td>{{ area.nombre }}</td>
-                                <td>{{ area.descripcion }}</td>
-                                <td class="text-nowrap">
-                                    <div class="d-flex justify-content-center gap-2">
-                                        <button class="btn btn-sm btn-outline-danger" style="min-width: 76px;"
-                                            (click)="editarArea(area)">Editar</button>
-                                        <button class="btn btn-sm btn-danger" style="min-width: 76px;"
-                                            (click)="eliminarArea(area.idArea)">Eliminar</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            } @empty {
-                            <tr>
-                                <td colspan="3" class="text-muted">Sin áreas registradas</td>
-                            </tr>
-                            }
-                        </tbody>
-                    </table>
                 </div>
 
-                <!-- ============ CATEGORÍAS DE RECLAMO ============ -->
-                <div class="col-6">
-                    <h5 class="fw-bold text-danger mb-3">Categorías de reclamo</h5>
+                <!-- ============ 3. CATEGORÍAS DE RECLAMO ============ -->
+                <div class="col-12 col-lg-6 col-xl-4 d-flex">
+                    <div class="card border shadow-sm w-100 rounded-3 d-flex flex-column">
+                        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="fw-bold text-danger mb-0 text-uppercase">Categorías de reclamo</h6>
+                            <span class="badge bg-danger-subtle text-danger rounded-pill">{{ categorias().length }}</span>
+                        </div>
 
-                    <div class="border rounded p-3 mb-3">
-                        <div class="mb-2">
-                            <label class="form-label fw-bold">Nombre</label>
-                            <input type="text" class="form-control" name="categoriaNombre"
-                                [(ngModel)]="categoriaForm.nombre">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Descripción</label>
-                            <input type="text" class="form-control" name="categoriaDescripcion"
-                                [(ngModel)]="categoriaForm.descripcion">
-                        </div>
-                        <div class="text-end">
-                            @if (categoriaEditandoId !== null) {
-                            <button class="btn btn-outline-secondary me-2"
-                                (click)="cancelarCategoria()">Cancelar</button>
-                            }
-                            <button class="btn btn-danger fw-bold px-4" (click)="guardarCategoria()">
-                                {{ categoriaEditandoId !== null ? 'Actualizar categoría' : 'Guardar categoría' }}
-                            </button>
+                        <div class="card-body d-flex flex-column">
+                            <div class="bg-light rounded-3 p-3 mb-4 border">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold text-secondary mb-1">Nombre</label>
+                                    <input type="text" class="form-control form-control-sm" placeholder="Ej. Demora en trámite"
+                                        name="categoriaNombre" [(ngModel)]="categoriaForm.nombre">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-secondary mb-1">Descripción</label>
+                                    <input type="text" class="form-control form-control-sm" placeholder="Detalle de la categoría"
+                                        name="categoriaDescripcion" [(ngModel)]="categoriaForm.descripcion">
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2">
+                                    @if (categoriaEditandoId !== null) {
+                                    <button class="btn btn-sm btn-outline-secondary px-3" (click)="cancelarCategoria()">Cancelar</button>
+                                    }
+                                    <button class="btn btn-sm btn-danger fw-semibold px-3" (click)="guardarCategoria()">
+                                        {{ categoriaEditandoId !== null ? 'Actualizar' : 'Guardar categoría' }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive flex-grow-1">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light border-bottom">
+                                        <tr class="small text-uppercase text-secondary">
+                                            <th class="ps-2">Nombre</th>
+                                            <th>Descripción</th>
+                                            <th class="text-end pe-2">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="small">
+                                        @for (categoria of categorias(); track categoria.idCategoria) {
+                                        <tr>
+                                            <td class="fw-semibold text-dark ps-2">{{ categoria.nombre }}</td>
+                                            <td class="text-muted">{{ categoria.descripcion }}</td>
+                                            <td class="text-end text-nowrap pe-2">
+                                                <button class="btn btn-sm btn-outline-secondary me-1"
+                                                    (click)="editarCategoria(categoria)">Editar</button>
+                                                <button class="btn btn-sm btn-outline-danger"
+                                                    (click)="eliminarCategoria(categoria.idCategoria)">Eliminar</button>
+                                            </td>
+                                        </tr>
+                                        } @empty {
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-4">Sin categorías registradas</td>
+                                        </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
-
-                    <table class="table table-bordered text-center table-hover align-middle">
-                        <thead>
-                            <tr class="table-danger">
-                                <th>Nombre</th>
-                                <th>Descripción</th>
-                                <th>Acción</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (categoria of categorias(); track categoria.idCategoria) {
-                            <tr>
-                                <td>{{ categoria.nombre }}</td>
-                                <td>{{ categoria.descripcion }}</td>
-                                <td class="text-nowrap">
-                                    <div class="d-flex justify-content-center gap-2">
-                                        <button class="btn btn-sm btn-outline-danger" style="min-width: 76px;"
-                                            (click)="editarCategoria(categoria)">Editar</button>
-                                        <button class="btn btn-sm btn-danger" style="min-width: 76px;"
-                                            (click)="eliminarCategoria(categoria.idCategoria)">Eliminar</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            } @empty {
-                            <tr>
-                                <td colspan="3" class="text-muted">Sin categorías registradas</td>
-                            </tr>
-                            }
-                        </tbody>
-                    </table>
                 </div>
 
             </div>

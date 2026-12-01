@@ -31,6 +31,7 @@ public class ReclamoServiImpl implements ReclamoService {
     private final SeguimientoRepository seguimientoRepository;
     private final NotificacionService notificacionService;
     private final AccesoReclamo acceso;
+    private final CorreoService correoService;
 
 
     @Override
@@ -70,6 +71,16 @@ public class ReclamoServiImpl implements ReclamoService {
         reclamo.setFechaRegistro(LocalDateTime.now());
 
         Reclamo guardado = repository.save(reclamo);
+
+        String nombreCompletoCiudadano = ((ciudadano.getNombres() != null ? ciudadano.getNombres() : "")
+                + " " + (ciudadano.getApellidos() != null ? ciudadano.getApellidos() : "")).trim();
+        correoService.notificarReclamoRegistrado(
+                ciudadano.getCorreo(),
+                nombreCompletoCiudadano,
+                guardado.getIdReclamo(),
+                guardado.getAsunto()
+        );
+
         return new ReclamoCreadoDTO(guardado.getIdReclamo(), guardado.getEstado(), guardado.getFechaRegistro());
     }
 
@@ -136,6 +147,13 @@ public class ReclamoServiImpl implements ReclamoService {
                 funcionario,
                 "Nuevo caso asignado",
                 "Se te asignó el reclamo N° " + reclamo.getIdReclamo() + ": " + reclamo.getAsunto()
+        );
+
+        correoService.notificarReclamoAsignado(
+                funcionario.getCorreo(),
+                funcionario.getNombres(),
+                reclamo.getIdReclamo(),
+                reclamo.getAsunto()
         );
 
         return toResponse(reclamo);

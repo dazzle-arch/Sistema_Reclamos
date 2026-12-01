@@ -3,41 +3,50 @@
         <div class="card-header bg-white text-center py-3">
             <h2 class="text-danger fw-bold m-0">Inicio de sesión</h2>
         </div>
-        
+
         <div class="card-body">
             <p class="text-center text-muted mb-4">Solo personal autorizado</p>
 
-            <!-- El formulario envuelve los inputs y botones -->
             <form [formGroup]="loginForm" (ngSubmit)="ingresar()">
-                
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Usuario</label>
-                    <input type="text" class="form-control" formControlName="nombreUsuario"
-                           [class.is-invalid]="loginForm.get('nombreUsuario')?.touched && loginForm.get('nombreUsuario')?.invalid">
+                    <label for="nombreUsuario" class="form-label fw-bold">Usuario</label>
+                    <input
+                        id="nombreUsuario"
+                        type="text"
+                        class="form-control"
+                        formControlName="nombreUsuario"
+                        [class.is-invalid]="loginForm.get('nombreUsuario')?.touched && loginForm.get('nombreUsuario')?.invalid"
+                    >
                 </div>
 
                 <div class="mb-4">
-                    <label class="form-label fw-bold">Contraseña</label>
-                    <input type="password" class="form-control" formControlName="contrasena"
-                           [class.is-invalid]="loginForm.get('contrasena')?.touched && loginForm.get('contrasena')?.invalid">
+                    <label for="contrasena" class="form-label fw-bold">Contraseña</label>
+                    <input
+                        id="contrasena"
+                        type="password"
+                        class="form-control"
+                        formControlName="contrasena"
+                        [class.is-invalid]="loginForm.get('contrasena')?.touched && loginForm.get('contrasena')?.invalid"
+                    >
                 </div>
 
-                <!-- Mensaje de error dinámico -->
-                @if(errorMensaje) {
-                    <div class="alert alert-danger p-2 text-center small mb-3">
+                @if (errorMensaje) {
+                    <div class="alert alert-danger p-2 text-center small mb-3" role="alert">
                         {{ errorMensaje }}
                     </div>
                 }
 
                 <div class="d-flex flex-column align-items-center gap-2">
-                    <!-- Botón tipo submit enlazado a la variable de carga -->
                     <button type="submit" class="btn btn-danger w-100 py-2 fw-bold" [disabled]="cargando">
-                        {{ cargando ? 'Verificando...' : 'Iniciar sesion' }}
+                        {{ cargando ? 'Verificando...' : 'Iniciar sesión' }}
                     </button>
-                    <a href="#" class="text-muted small">Olvide mi contraseña</a> 
-                    <a class="text-muted small" routerLink="/home">Volver a Inicio</a>
+
+                    <button type="button" class="btn btn-link text-muted small text-decoration-none p-0">
+                        Olvidé mi contraseña
+                    </button>
+
+                    <a class="text-muted small text-decoration-none" routerLink="/home">Volver a Inicio</a>
                 </div>
-                
             </form>
         </div>
     </div>
